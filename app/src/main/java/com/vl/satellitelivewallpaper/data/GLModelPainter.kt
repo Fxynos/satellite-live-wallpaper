@@ -1,7 +1,7 @@
 package com.vl.satellitelivewallpaper.data
 
 import android.util.Log
-import com.vl.satellitelivewallpaper.domain.boundary.Painter
+import com.vl.satellitelivewallpaper.domain.boundary.ModelPainter
 import com.vl.satellitelivewallpaper.domain.boundary.Painting
 import com.vl.satellitelivewallpaper.domain.entity.Color
 import com.vl.satellitelivewallpaper.domain.entity.Facet
@@ -12,7 +12,7 @@ import java.nio.ByteOrder
 import java.util.LinkedList
 import javax.microedition.khronos.opengles.GL10
 
-class GLPainter(private val gl: GL10): Painter {
+class GLModelPainter(private val gl: GL10): ModelPainter {
     companion object {
         private const val TAG = "GLPainter"
 
@@ -76,13 +76,13 @@ class GLPainter(private val gl: GL10): Painter {
             vertices.map { vertex -> orderedFacets[facetIndex].vertices[vertex] }
         }.toTypedArray()
             .flatMapCoordinates()
-            .let(GLPainter::allocateFloatBuffer)
+            .let(GLModelPainter::allocateFloatBuffer)
 
         val normalsBuffer = triangles.flatMapIndexed { facetIndex, vertices ->
             vertices.map { vertex -> orderedFacets[facetIndex].normals[vertex] }
         }.toTypedArray()
             .flatMapCoordinates()
-            .let(GLPainter::allocateFloatBuffer)
+            .let(GLModelPainter::allocateFloatBuffer)
 
         return Painting {
             gl.apply {

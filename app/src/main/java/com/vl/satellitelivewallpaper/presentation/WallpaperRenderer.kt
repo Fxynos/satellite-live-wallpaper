@@ -10,7 +10,7 @@ import android.opengl.GLSurfaceView
 import android.util.Log
 import android.view.animation.LinearInterpolator
 import com.vl.satellitelivewallpaper.data.GLScene
-import com.vl.satellitelivewallpaper.data.GLPainter
+import com.vl.satellitelivewallpaper.data.GLModelPainter
 import com.vl.satellitelivewallpaper.domain.entity.Color
 import com.vl.satellitelivewallpaper.domain.entity.Model
 import com.vl.satellitelivewallpaper.domain.entity.Vertex
@@ -88,7 +88,7 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
             satelliteModel = parseObjModel("satellite.obj")
         }
 
-        graphicsManager = GraphicsManager(GLPainter(gl), GLScene(gl))
+        graphicsManager = GraphicsManager(GLModelPainter(gl), GLScene(gl))
     }
 
     override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
@@ -106,7 +106,7 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
 
     override fun onDrawFrame(gl: GL10) {
         graphicsManager.scene.clear(Color(0, 0, 0))
-        graphicsManager.painter.apply {
+        graphicsManager.modelPainter.apply {
             moved(Vertex(0f, 0f, -5f)) {
                 rotated(sceneRotation.first * 180 / Math.PI.toFloat(), sceneRotation.second) {
                     graphicsManager.scene.setLight(Vertex(0f, 0f, 7f))
