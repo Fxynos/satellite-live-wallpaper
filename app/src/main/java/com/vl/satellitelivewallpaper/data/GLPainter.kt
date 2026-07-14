@@ -1,5 +1,6 @@
 package com.vl.satellitelivewallpaper.data
 
+import android.util.Log
 import com.vl.satellitelivewallpaper.domain.boundary.Painter
 import com.vl.satellitelivewallpaper.domain.boundary.Painting
 import com.vl.satellitelivewallpaper.domain.entity.Color
@@ -13,6 +14,8 @@ import javax.microedition.khronos.opengles.GL10
 
 class GLPainter(private val gl: GL10): Painter {
     companion object {
+        private const val TAG = "GLPainter"
+
         private val MATERIAL_DEFAULT = Material("default",
             Color("#AAAAAA"),
             Color("#EEEEEE"),
@@ -60,16 +63,23 @@ class GLPainter(private val gl: GL10): Painter {
     }
 
     override fun prepare(facets: List<Facet>): Painting {
-        val triangles = facets.map { triangulate(it.vertices.size) }
+        val materialToFacets: Map<Material?, List<Facet>> =
+            facets.groupBy(Facet::material)
+        val orderedFacets: List<Facet> =
+            materialToFacets.values.flatMap { it }
 
-        val verticesBuffer = triangles.flatMapIndexed { facet, vertices ->
-            vertices.map { vertex -> facets[facet].vertices[vertex] }
+        Log.d(TAG, "Preparing batch calls for ${materialToFacets.size} materials")
+
+        val triangles = orderedFacets.map { triangulate(it.vertices.size) }
+
+        val verticesBuffer = triangles.flatMapIndexed { facetIndex, vertices ->
+            vertices.map { vertex -> orderedFacets[facetIndex].vertices[vertex] }
         }.toTypedArray()
             .flatMapCoordinates()
             .let(GLPainter::allocateFloatBuffer)
 
-        val normalsBuffer = triangles.flatMapIndexed { facet, vertices ->
-            vertices.map { vertex -> facets[facet].normals[vertex] }
+        val normalsBuffer = triangles.flatMapIndexed { facetIndex, vertices ->
+            vertices.map { vertex -> orderedFacets[facetIndex].normals[vertex] }
         }.toTypedArray()
             .flatMapCoordinates()
             .let(GLPainter::allocateFloatBuffer)
@@ -80,12 +90,20 @@ class GLPainter(private val gl: GL10): Painter {
                 glNormalPointer(3, GL10.GL_FLOAT, normalsBuffer)
                 glEnableClientState(GL10.GL_VERTEX_ARRAY)
 
-                var pointer = 0
-                facets.forEachIndexed { i, facet ->
-                    val verticesCount = triangles[i].size
-                    applyMaterial(facet.material ?: MATERIAL_DEFAULT)
-                    glDrawArrays(GL10.GL_TRIANGLES, pointer, verticesCount)
-                    pointer += verticesCount
+                var vertexPointer = 0
+                var facetPointer = 0
+
+                materialToFacets.asSequence().forEachIndexed { i, (material, facets) ->
+                    applyMaterial(material ?: MATERIAL_DEFAULT)
+
+                    val verticesCount =
+                        triangles.subList(facetPointer, facetPointer + facets.size)
+                            .sumOf { it.size }
+
+                    glDrawArrays(GL10.GL_TRIANGLES, vertexPointer, verticesCount)
+
+                    vertexPointer += verticesCount
+                    facetPointer += facets.size
                 }
 
                 glDisableClientState(GL10.GL_VERTEX_ARRAY)
