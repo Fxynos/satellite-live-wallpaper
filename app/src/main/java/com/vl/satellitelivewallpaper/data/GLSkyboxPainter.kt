@@ -27,8 +27,14 @@ class GLSkyboxPainter(
                 glVertexPointer(3, GL10.GL_FLOAT, 0, verticesBuffer)
                 glTexCoordPointer(2, GL10.GL_FLOAT, 0, texCoordBuffer)
 
+                glEnableClientState(GL10.GL_VERTEX_ARRAY)
+                glEnableClientState(GL10.GL_TEXTURE_COORD_ARRAY)
+
                 // 6 facets of cube = 12 triangles = 36 vertices
-                glDrawArrays(GL10.GL_TRIANGLES, 0, 12)
+                glDrawArrays(GL10.GL_TRIANGLES, 0, 36)
+
+                glDisableClientState(GL10.GL_VERTEX_ARRAY)
+                glDisableClientState(GL10.GL_TEXTURE_COORD_ARRAY)
             }
         }
     }
@@ -36,6 +42,12 @@ class GLSkyboxPainter(
     private fun loadGlTexture(asset: String): Int {
         val skyboxTexturePointer = IntArray(1)
         gl.glGenTextures(1, skyboxTexturePointer, 0)
+        gl.glBindTexture(GL10.GL_TEXTURE_2D, skyboxTexturePointer[0])
+
+        gl.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_MIN_FILTER, GL10.GL_LINEAR.toFloat())
+        gl.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_MAG_FILTER, GL10.GL_LINEAR.toFloat())
+        gl.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_WRAP_S, GL10.GL_CLAMP_TO_EDGE.toFloat())
+        gl.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_WRAP_T, GL10.GL_CLAMP_TO_EDGE.toFloat())
 
         GLUtils.texImage2D(GL10.GL_TEXTURE_2D, 0, readBitmap(asset), 0)
         return skyboxTexturePointer[0]
