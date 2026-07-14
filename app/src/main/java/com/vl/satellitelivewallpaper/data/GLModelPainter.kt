@@ -7,8 +7,6 @@ import com.vl.satellitelivewallpaper.domain.entity.Color
 import com.vl.satellitelivewallpaper.domain.entity.Facet
 import com.vl.satellitelivewallpaper.domain.entity.Material
 import com.vl.satellitelivewallpaper.domain.entity.Vertex
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.util.LinkedList
 import javax.microedition.khronos.opengles.GL10
 
@@ -21,13 +19,6 @@ class GLModelPainter(private val gl: GL10): ModelPainter {
             Color("#EEEEEE"),
             Color("#FFFFFF")
         )
-
-        private fun allocateFloatBuffer(array: FloatArray) = ByteBuffer
-            .allocateDirect(array.size * 4)
-            .order(ByteOrder.nativeOrder())
-            .asFloatBuffer()
-            .put(array)
-            .position(0)
 
         private fun Array<Vertex>.flatMapCoordinates() = FloatArray(size * 3) {
             val (x, y, z) = this[it / 3]
@@ -76,13 +67,13 @@ class GLModelPainter(private val gl: GL10): ModelPainter {
             vertices.map { vertex -> orderedFacets[facetIndex].vertices[vertex] }
         }.toTypedArray()
             .flatMapCoordinates()
-            .let(GLModelPainter::allocateFloatBuffer)
+            .let(GLAppUtils::allocateFloatBuffer)
 
         val normalsBuffer = triangles.flatMapIndexed { facetIndex, vertices ->
             vertices.map { vertex -> orderedFacets[facetIndex].normals[vertex] }
         }.toTypedArray()
             .flatMapCoordinates()
-            .let(GLModelPainter::allocateFloatBuffer)
+            .let(GLAppUtils::allocateFloatBuffer)
 
         return Painting {
             gl.apply {
@@ -145,7 +136,10 @@ class GLModelPainter(private val gl: GL10): ModelPainter {
                 glBindTexture(GL10.GL_TEXTURE_2D, material.texture)
                 glTexParameterx(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_MIN_FILTER, GL10.GL_LINEAR)
                 glTexParameterx(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_MAG_FILTER, GL10.GL_LINEAR)
-                glTexCoordPointer(3, GL10.GL_FLOAT, 0, allocateFloatBuffer(textureMap!!.flatMapCoordinates()))
+                glTexCoordPointer(
+                    3, GL10.GL_FLOAT, 0,
+                    GLAppUtils.allocateFloatBuffer(textureMap!!.flatMapCoordinates())
+                )
             }
         }
     }

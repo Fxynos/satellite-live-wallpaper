@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.animation.LinearInterpolator
 import com.vl.satellitelivewallpaper.data.GLScene
 import com.vl.satellitelivewallpaper.data.GLModelPainter
+import com.vl.satellitelivewallpaper.data.GLSkyboxPainter
 import com.vl.satellitelivewallpaper.domain.entity.Color
 import com.vl.satellitelivewallpaper.domain.entity.Model
 import com.vl.satellitelivewallpaper.domain.entity.Vertex
@@ -32,6 +33,7 @@ import kotlin.math.sqrt
 class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, SensorEventListener {
     companion object {
         private const val TAG = "WallpaperRenderer"
+        private const val ASSET_SKYBOX = "cubemap.png"
 
         private fun sqr(value: Float) = value.pow(2)
     }
@@ -88,7 +90,11 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
             satelliteModel = parseObjModel("satellite.obj")
         }
 
-        graphicsManager = GraphicsManager(GLModelPainter(gl), GLScene(gl))
+        graphicsManager = GraphicsManager(
+            modelPainter = GLModelPainter(gl),
+            skyboxPainter = GLSkyboxPainter(context, gl),
+            scene = GLScene(gl)
+        )
     }
 
     override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
@@ -125,6 +131,8 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
                             graphicsManager.draw(satelliteModel)
                         }
                     }
+
+                    graphicsManager.drawSkybox(ASSET_SKYBOX)
                 }
             }
         }
