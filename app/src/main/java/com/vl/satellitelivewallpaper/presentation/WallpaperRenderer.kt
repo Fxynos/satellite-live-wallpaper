@@ -121,7 +121,6 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
             moved(Vertex(0f, 0f, -5f)) {
                 rotated(sceneRotation.first * 180 / Math.PI.toFloat(), sceneRotation.second) {
                     graphicsManager.scene.setLight(Vertex(0f, 0f, 7f))
-                    gl.checkError(TAG, "Light is set")
 
                     moved(Vertex(0f, 0f, -5f)) {
                         rotated(
@@ -129,14 +128,12 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
                             Vertex(-1f, 1f, -1f)
                         ) {
                             graphicsManager.draw(earthModel)
-                            gl.checkError(TAG, "Earth is drawn")
                         }
                     }
 
                     scaled(0.1f) {
                         rotated(180f, Vertex(0f, 1f, 0f)) {
                             graphicsManager.draw(satelliteModel)
-                            gl.checkError(TAG, "Satellite is drawn")
                         }
                     }
                 }

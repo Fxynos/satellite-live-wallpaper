@@ -78,7 +78,7 @@ class GLModelPainter(private val gl: GL10): ModelPainter {
         return Painting {
             gl.apply {
                 glVertexPointer(3, GL10.GL_FLOAT, 0, verticesBuffer)
-                glNormalPointer(3, GL10.GL_FLOAT, normalsBuffer)
+                glNormalPointer(GL10.GL_FLOAT, 0, normalsBuffer)
                 glEnableClientState(GL10.GL_VERTEX_ARRAY)
 
                 var vertexPointer = 0
@@ -117,7 +117,7 @@ class GLModelPainter(private val gl: GL10): ModelPainter {
         block()
     }
 
-    private fun applyMaterial(material: Material, textureMap: Array<Vertex>? = null) { // TODO textures support
+    private fun applyMaterial(material: Material, textureMap: Array<Vertex>? = null) {
         gl.apply {
             glColor4f( // if lighting disabled
                 material.diffuseColor.red,
@@ -126,12 +126,14 @@ class GLModelPainter(private val gl: GL10): ModelPainter {
                 material.diffuseColor.alpha
             )
 
-            // TODO find out why GL_FRONT and GL_BACK aren't working even if normals are reflected
             applyMaterialColor(GL10.GL_DIFFUSE, material.diffuseColor)
             applyMaterialColor(GL10.GL_AMBIENT, material.ambientColor)
             applyMaterialColor(GL10.GL_SPECULAR, material.specularColor)
 
+            if (material.texture == null)
+                glDisable(GL10.GL_TEXTURE_2D)
             if (material.texture != null) {
+                glEnable(GL10.GL_TEXTURE_2D)
                 glActiveTexture(GL10.GL_TEXTURE0)
                 glBindTexture(GL10.GL_TEXTURE_2D, material.texture)
                 glTexParameterx(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_MIN_FILTER, GL10.GL_LINEAR)
@@ -145,7 +147,7 @@ class GLModelPainter(private val gl: GL10): ModelPainter {
     }
 
     private fun applyMaterialColor(glColor: Int, color: Color) {
-        gl.glMaterialfv(
+        gl.glMaterialfv( // GL_FRONT and GL_BACK aren't supported in OpenGL ES 1.0
             GL10.GL_FRONT_AND_BACK, glColor,
             floatArrayOf(color.red, color.green, color.blue, color.alpha), 0
         )
