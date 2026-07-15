@@ -61,20 +61,19 @@ class GLSkyboxPainter(
      */
     private fun getVerticesCombinations(): FloatArray =
         (0 .. 2).asSequence().flatMap { i ->
-            arrayOf( // triangulated quad
-                listOf(-1f, -1f),
-                listOf(-1f, 1f),
-                listOf(1f, 1f),
+            sequenceOf(-1f, 1f).flatMap { newCoordinate ->
+                sequenceOf( // triangulated quad
+                    listOf(-1f, -1f),
+                    listOf(-1f, 1f),
+                    listOf(1f, 1f),
 
-                listOf(-1f, -1f),
-                listOf(1f, 1f),
-                listOf(1f, -1f)
-            ).flatMap { slice2d ->
-                sequenceOf(
-                    LinkedList(slice2d).apply { add(i, -1f) },
-                    LinkedList(slice2d).apply { add(i, 1f) },
-                )
-            }.flatMap { verticesList -> verticesList.asSequence() }
+                    listOf(-1f, -1f),
+                    listOf(1f, 1f),
+                    listOf(1f, -1f)
+                ).map { slice2d ->
+                    LinkedList(slice2d).apply { add(i, newCoordinate) }
+                }.flatMap { verticesList -> verticesList.asSequence() }
+            }
         }.toList().toFloatArray()
 
     private fun getSkyboxTextureVerticesCombinations(): FloatArray =

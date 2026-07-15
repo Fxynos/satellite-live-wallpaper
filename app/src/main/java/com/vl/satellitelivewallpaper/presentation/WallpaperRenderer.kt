@@ -9,6 +9,7 @@ import android.hardware.SensorManager
 import android.opengl.GLSurfaceView
 import android.util.Log
 import android.view.animation.LinearInterpolator
+import com.vl.satellitelivewallpaper.data.GLAppUtils.checkError
 import com.vl.satellitelivewallpaper.data.GLScene
 import com.vl.satellitelivewallpaper.data.GLModelPainter
 import com.vl.satellitelivewallpaper.data.GLSkyboxPainter
@@ -114,10 +115,13 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
 
     override fun onDrawFrame(gl: GL10) {
         graphicsManager.scene.clear(Color(0, 0, 0))
+        gl.checkError(TAG, "Cleared scene")
+
         graphicsManager.modelPainter.apply {
             moved(Vertex(0f, 0f, -5f)) {
                 rotated(sceneRotation.first * 180 / Math.PI.toFloat(), sceneRotation.second) {
                     graphicsManager.scene.setLight(Vertex(0f, 0f, 7f))
+                    gl.checkError(TAG, "Light is set")
 
                     moved(Vertex(0f, 0f, -5f)) {
                         rotated(
@@ -125,17 +129,22 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
                             Vertex(-1f, 1f, -1f)
                         ) {
                             graphicsManager.draw(earthModel)
+                            gl.checkError(TAG, "Earth is drawn")
                         }
                     }
 
                     scaled(0.1f) {
                         rotated(180f, Vertex(0f, 1f, 0f)) {
                             graphicsManager.draw(satelliteModel)
+                            gl.checkError(TAG, "Satellite is drawn")
                         }
                     }
-
-                    graphicsManager.drawSkybox(ASSET_SKYBOX)
                 }
+            }
+
+            scaled(10f) {
+                graphicsManager.drawSkybox(ASSET_SKYBOX)
+                gl.checkError(TAG, "Skybox is drawn")
             }
         }
         fps.incrementAndGet()
