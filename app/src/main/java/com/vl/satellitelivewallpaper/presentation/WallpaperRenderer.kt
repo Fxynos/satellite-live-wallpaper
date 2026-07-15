@@ -118,6 +118,8 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
         gl.checkError(TAG, "Cleared scene")
 
         graphicsManager.modelPainter.apply {
+            gl.glEnable(GL10.GL_LIGHTING)
+
             moved(Vertex(0f, 0f, -5f)) {
                 rotated(sceneRotation.first * 180 / Math.PI.toFloat(), sceneRotation.second) {
                     graphicsManager.scene.setLight(Vertex(0f, 0f, 7f))
@@ -138,6 +140,8 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
                     }
                 }
             }
+
+            gl.glDisable(GL10.GL_LIGHTING)
 
             scaled(10f) {
                 graphicsManager.drawSkybox(ASSET_SKYBOX)
