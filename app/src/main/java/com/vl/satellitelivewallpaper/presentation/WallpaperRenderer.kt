@@ -10,17 +10,18 @@ import android.opengl.GLSurfaceView
 import android.util.Log
 import android.view.animation.LinearInterpolator
 import com.vl.satellitelivewallpaper.data.GLAppUtils.checkError
-import com.vl.satellitelivewallpaper.data.GLScene
 import com.vl.satellitelivewallpaper.data.GLModelPainter
+import com.vl.satellitelivewallpaper.data.GLScene
 import com.vl.satellitelivewallpaper.data.GLSkyboxPainter
+import com.vl.satellitelivewallpaper.data.Parser
 import com.vl.satellitelivewallpaper.domain.entity.Color
 import com.vl.satellitelivewallpaper.domain.entity.Model
 import com.vl.satellitelivewallpaper.domain.entity.Vertex
 import com.vl.satellitelivewallpaper.domain.manager.GraphicsManager
-import com.vl.satellitelivewallpaper.data.Parser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicInteger
@@ -30,11 +31,19 @@ import kotlin.concurrent.Volatile
 import kotlin.math.acos
 import kotlin.math.pow
 import kotlin.math.sqrt
+import kotlin.time.Duration.Companion.seconds
 
 class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, SensorEventListener {
     companion object {
         private const val TAG = "WallpaperRenderer"
-        private const val ASSET_SKYBOX = "cubemap.png"
+        private val ASSETS_SKYBOX = arrayOf(
+            "cubemap/left.png",
+            "cubemap/right.png",
+            "cubemap/front.png",
+            "cubemap/back.png",
+            "cubemap/bottom.png",
+            "cubemap/top.png"
+        )
 
         private fun sqr(value: Float) = value.pow(2)
     }
@@ -46,7 +55,7 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
     private val fps = AtomicInteger(0)
     private val fpsCounter = flow {
         while (true) {
-            kotlinx.coroutines.delay(3000)
+            delay(3.seconds)
             emit(fps.get() / 3)
             fps.set(0)
         }
@@ -144,7 +153,7 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
             gl.glDisable(GL10.GL_LIGHTING)
 
             scaled(10f) {
-                graphicsManager.drawSkybox(ASSET_SKYBOX)
+                graphicsManager.drawSkybox(*ASSETS_SKYBOX)
                 gl.checkError(TAG, "Skybox is drawn")
             }
         }

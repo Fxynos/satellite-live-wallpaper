@@ -33,4 +33,13 @@ class GraphicsManager(
 
         skyboxCache[asset]!!.paint()
     }
+
+    fun drawSkybox(vararg assets: String) {
+        val key = assets.joinToString(",")
+
+        if (!skyboxCache.containsKey(key))
+            skyboxCache[key] = skyboxPainter.prepare(*assets)
+
+        skyboxCache[key]!!.paint()
+    }
 }
