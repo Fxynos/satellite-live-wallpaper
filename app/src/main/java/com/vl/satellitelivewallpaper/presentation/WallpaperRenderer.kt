@@ -69,7 +69,7 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
             SensorManager.SENSOR_DELAY_UI
         )
     }
-    @Volatile private var sceneRotation = 0f to Vertex(0f, 0f, 0f) // radians to vector
+    @Volatile private var sceneRotation = 0f to Vertex(0f, 0f, 0f) // degree to vector
 
     private val earthRotationAnimator = ValueAnimator().apply {
         setFloatValues(0f, 360f)
@@ -85,7 +85,9 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
         val (x, y, z) = event.values
         // scalar product of vectors is cos of angle between them
         // vector product is a normal of plane of these vectors n(-z; 0; x)
-        sceneRotation = -acos(y / sqrt(sqr(x) + sqr(y) + sqr(z))) to Vertex(-z, 0f, x)
+        val radiansAngle = -acos(y / sqrt(sqr(x) + sqr(y) + sqr(z)))
+        val degreeAngle = radiansAngle * 180 / Math.PI.toFloat()
+        sceneRotation = degreeAngle to Vertex(-z, 0f, x)
     }
 
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
@@ -129,8 +131,9 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
         graphicsManager.modelPainter.apply {
             gl.glEnable(GL10.GL_LIGHTING)
 
+            // scene
             moved(Vertex(0f, 0f, -5f)) {
-                rotated(sceneRotation.first * 180 / Math.PI.toFloat(), sceneRotation.second) {
+                rotated(sceneRotation.first, sceneRotation.second) {
                     graphicsManager.scene.setLight(Vertex(0f, 0f, 7f))
 
                     moved(Vertex(0f, 0f, -5f)) {
@@ -152,9 +155,12 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
 
             gl.glDisable(GL10.GL_LIGHTING)
 
-            scaled(10f) {
-                graphicsManager.drawSkybox(*ASSETS_SKYBOX)
-                gl.checkError(TAG, "Skybox is drawn")
+            // skybox
+            rotated(sceneRotation.first, sceneRotation.second) {
+                scaled(10f) {
+                    graphicsManager.drawSkybox(*ASSETS_SKYBOX)
+                    gl.checkError(TAG, "Skybox is drawn")
+                }
             }
         }
         fps.incrementAndGet()
