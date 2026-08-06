@@ -85,9 +85,10 @@ class GLSkyboxPainter(
 
                 glColor4f(1f, 1f, 1f, 1f)
 
-                for (i in textures.indices) { // draw each of 6 facets in skybox
+                // draw each of 6 facets in skybox (each quad facet - 2 triangles)
+                for (i in textures.indices) {
                     glBindTexture(GL10.GL_TEXTURE_2D, textures[i])
-                    glDrawArrays(GL10.GL_TRIANGLES, i * 4, (i + 1) * 4)
+                    glDrawArrays(GL10.GL_TRIANGLES, i * 6, (i + 1) * 6)
                 }
 
                 glDisable(GL10.GL_TEXTURE_2D)
