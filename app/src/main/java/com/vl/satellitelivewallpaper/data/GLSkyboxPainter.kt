@@ -42,9 +42,6 @@ class GLSkyboxPainter(
                 // 6 facets of cube = 12 triangles = 36 vertices
                 glDrawArrays(GL10.GL_TRIANGLES, 0, 36)
 
-                glDisableClientState(GL10.GL_VERTEX_ARRAY)
-                glDisableClientState(GL10.GL_TEXTURE_COORD_ARRAY)
-
                 glDisable(GL10.GL_TEXTURE_2D)
                 glDisableClientState(GL10.GL_VERTEX_ARRAY)
                 glDisableClientState(GL10.GL_TEXTURE_COORD_ARRAY)
@@ -88,7 +85,7 @@ class GLSkyboxPainter(
                 // draw each of 6 facets in skybox (each quad facet - 2 triangles)
                 for (i in textures.indices) {
                     glBindTexture(GL10.GL_TEXTURE_2D, textures[i])
-                    glDrawArrays(GL10.GL_TRIANGLES, i * 6, (i + 1) * 6)
+                    glDrawArrays(GL10.GL_TRIANGLES, i * 6 /*start*/, 6 /*count*/)
                 }
 
                 glDisable(GL10.GL_TEXTURE_2D)
