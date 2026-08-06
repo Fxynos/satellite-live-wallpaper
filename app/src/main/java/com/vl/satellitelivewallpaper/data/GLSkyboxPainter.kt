@@ -124,7 +124,10 @@ class GLSkyboxPainter(
         }
 
     /**
-     * Returns flattened coordinates of quad facets: x=-1, x=1, y=-1, y=1, z=-1, z=1
+     * Returns flattened coordinates of quad facets: x=-1, x=1, y=-1, y=1, z=-1, z=1.
+     *
+     * Note: in OpenGL axes is located as right-handed, in convenience to physics.
+     * So, x-axis forwarded to the right, y - to the top, z - to the screen.
      */
     private fun getVerticesCombinations(): FloatArray =
         (0 .. 2).asSequence().flatMap { i ->

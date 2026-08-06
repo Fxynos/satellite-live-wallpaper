@@ -39,10 +39,10 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
         private val ASSETS_SKYBOX = arrayOf(
             "cubemap/left.png",
             "cubemap/right.png",
-            "cubemap/front.png",
-            "cubemap/back.png",
             "cubemap/bottom.png",
-            "cubemap/top.png"
+            "cubemap/top.png",
+            "cubemap/front.png",
+            "cubemap/back.png"
         )
 
         private fun sqr(value: Float) = value.pow(2)
