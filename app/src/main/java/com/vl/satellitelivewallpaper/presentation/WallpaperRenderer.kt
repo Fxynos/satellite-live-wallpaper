@@ -96,9 +96,6 @@ class WallpaperRenderer(private val context: Context): GLSurfaceView.Renderer, S
         Log.d(TAG, "Surface created")
         scope.launch { fpsCounter.collect { Log.d(TAG, "FPS $it") } }
 
-        gl.glEnable(GL10.GL_COLOR_MATERIAL)
-        gl.glEnable(GL10.GL_TEXTURE_2D)
-
         Parser(context, gl).apply {
             earthModel = parseObjModel("earth.obj")
             satelliteModel = parseObjModel("satellite.obj")

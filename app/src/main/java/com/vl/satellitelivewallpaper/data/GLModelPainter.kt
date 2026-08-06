@@ -77,9 +77,11 @@ class GLModelPainter(private val gl: GL10): ModelPainter {
 
         return Painting {
             gl.apply {
+                glEnable(GL10.GL_COLOR_MATERIAL)
+                glEnableClientState(GL10.GL_VERTEX_ARRAY)
+
                 glVertexPointer(3, GL10.GL_FLOAT, 0, verticesBuffer)
                 glNormalPointer(GL10.GL_FLOAT, 0, normalsBuffer)
-                glEnableClientState(GL10.GL_VERTEX_ARRAY)
 
                 var vertexPointer = 0
                 var facetPointer = 0
@@ -98,6 +100,7 @@ class GLModelPainter(private val gl: GL10): ModelPainter {
                 }
 
                 glDisableClientState(GL10.GL_VERTEX_ARRAY)
+                glDisable(GL10.GL_COLOR_MATERIAL)
             }
         }
     }
